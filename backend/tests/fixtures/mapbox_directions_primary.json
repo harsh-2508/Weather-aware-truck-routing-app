@@ -1,0 +1,44 @@
+{
+  "code": "Ok",
+  "routes": [
+    {
+      "distance": 160934.4,
+      "duration": 9000.0,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-87.6298, 41.8781], [-88.5000, 41.7000], [-89.5000, 41.5000]]
+      },
+      "legs": [
+        {
+          "distance": 160934.4,
+          "duration": 9000.0,
+          "summary": "I-80 W",
+          "annotation": {
+            "distance": [80467.2, 80467.2],
+            "duration": [4500.0, 4500.0]
+          }
+        }
+      ]
+    },
+    {
+      "distance": 160950.0,
+      "duration": 9100.0,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-87.6298, 41.8781], [-88.5002, 41.7002], [-89.5000, 41.5000]]
+      },
+      "legs": [
+        {
+          "distance": 160950.0,
+          "duration": 9100.0,
+          "summary": "I-80 W Duplicate",
+          "annotation": {
+            "distance": [80475.0, 80475.0],
+            "duration": [4550.0, 4550.0]
+          }
+        }
+      ]
+    }
+  ],
+  "waypoints": []
+}

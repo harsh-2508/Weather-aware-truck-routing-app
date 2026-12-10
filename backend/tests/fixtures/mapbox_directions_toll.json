@@ -1,0 +1,25 @@
+{
+  "code": "Ok",
+  "routes": [
+    {
+      "distance": 177027.84,
+      "duration": 9900.0,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-87.6298, 41.8781], [-88.5000, 40.9000], [-89.5000, 41.5000]]
+      },
+      "legs": [
+        {
+          "distance": 177027.84,
+          "duration": 9900.0,
+          "summary": "I-55 S, US-24 W",
+          "annotation": {
+            "distance": [88513.92, 88513.92],
+            "duration": [4950.0, 4950.0]
+          }
+        }
+      ]
+    }
+  ],
+  "waypoints": []
+}

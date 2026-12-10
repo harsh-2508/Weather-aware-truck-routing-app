@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dXJuOm1ieHBsYzpBQTQ4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-87.6298, 41.8781]
+      },
+      "properties": {
+        "mapbox_id": "dXJuOm1ieHBsYzpBQTQ4",
+        "feature_type": "place",
+        "name": "Chicago",
+        "name_preferred": "Chicago",
+        "full_address": "Chicago, Illinois, United States",
+        "place_formatted": "Illinois, United States"
+      }
+    }
+  ]
+}
