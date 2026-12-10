@@ -90,8 +90,8 @@ def get_json_with_retry(
 
 def _parse_retry_after(header_value: str | None) -> float:
     if not header_value:
-        return 0.6
+        return 1.2
     try:
-        return max(0.2, min(2.0, float(header_value)))
+        return max(0.3, min(3.0, float(header_value)))
     except ValueError:
-        return 0.6
+        return 1.2

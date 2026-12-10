@@ -15,7 +15,8 @@ from apps.routing.providers.base import UpstreamServiceError
 from apps.routing.providers.http_client import get_json_with_retry
 
 CACHE_TTL_SECONDS = 30 * 60
-BATCH_SIZE = 45
+BATCH_SIZE = 100
+MAX_CONCURRENT_REQUESTS = 2
 
 
 def _nearest_hour_utc(dt: datetime) -> datetime:
@@ -54,8 +55,8 @@ class OpenMeteoWeatherProvider:
         timezone_param: str,
         extra_params: dict[str, str | int],
     ) -> list[dict[str, Any]]:
-        lat_str = ",".join(f"{lat:.4f}" for lat, _ in coords)
-        lng_str = ",".join(f"{lng:.4f}" for _, lng in coords)
+        lat_str = ",".join(f"{lat:.3f}" for lat, _ in coords)
+        lng_str = ",".join(f"{lng:.3f}" for _, lng in coords)
         params: dict[str, Any] = {
             "latitude": lat_str,
             "longitude": lng_str,
@@ -154,7 +155,9 @@ class OpenMeteoWeatherProvider:
                     for batch in batches
                 ]
             else:
-                with ThreadPoolExecutor(max_workers=min(6, len(batches))) as pool:
+                with ThreadPoolExecutor(
+                    max_workers=min(MAX_CONCURRENT_REQUESTS, len(batches))
+                ) as pool:
                     batch_responses = list(
                         pool.map(
                             lambda b: self._fetch_batch(
@@ -234,7 +237,7 @@ class OpenMeteoWeatherProvider:
                 for batch in batches
             ]
         else:
-            with ThreadPoolExecutor(max_workers=min(6, len(batches))) as pool:
+            with ThreadPoolExecutor(max_workers=min(MAX_CONCURRENT_REQUESTS, len(batches))) as pool:
                 batch_responses = list(
                     pool.map(
                         lambda b: self._fetch_batch(b, timezone_param="UTC", extra_params=extra),
