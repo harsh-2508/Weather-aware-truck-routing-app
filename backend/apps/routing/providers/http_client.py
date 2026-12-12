@@ -62,9 +62,14 @@ def get_json_with_retry(
             if attempt < MAX_RETRIES and retry_after <= 8.0:
                 time.sleep(retry_after)
                 continue
-            wait_hint = max(1, int(round(retry_after)))
+            wait_str = _format_wait_duration(retry_after)
+            extra = (
+                " (shared hosting IP limit; set OPEN_METEO_API_KEY or retry later)"
+                if retry_after > 120 and provider_name == "Open-Meteo"
+                else ""
+            )
             raise UpstreamServiceError(
-                f"{provider_name} rate limit reached. Please retry in ~{wait_hint}s."
+                f"{provider_name} rate limit reached. Please retry in ~{wait_str}{extra}."
             )
 
         if response.status_code >= 500:
@@ -91,6 +96,18 @@ def get_json_with_retry(
             raise UpstreamServiceError(f"{provider_name} returned invalid JSON.") from exc
 
     raise UpstreamServiceError(f"{provider_name} request failed.") from last_exc
+
+
+def _format_wait_duration(seconds: float) -> str:
+    total_s = max(1, int(round(seconds)))
+    if total_s < 60:
+        return f"{total_s}s"
+    mins = total_s // 60
+    if mins < 60:
+        return f"{mins}m"
+    hours = mins // 60
+    rem_mins = mins % 60
+    return f"{hours}h {rem_mins}m" if rem_mins else f"{hours}h"
 
 
 def _parse_rate_limit_wait(headers: httpx.Headers) -> float:

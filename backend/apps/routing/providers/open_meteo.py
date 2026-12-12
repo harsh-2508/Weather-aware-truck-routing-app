@@ -35,17 +35,20 @@ def _safe_float(arr: Sequence[Any], idx: int) -> float:
 
 
 class OpenMeteoWeatherProvider:
-    """Open-Meteo /v1/forecast client (no API key required)."""
+    """Open-Meteo /v1/forecast client (no API key required; optional commercial key supported)."""
 
     BASE_URL = "https://api.open-meteo.com/v1/forecast"
+    CUSTOMER_URL = "https://customer-api.open-meteo.com/v1/forecast"
 
     def __init__(
         self,
         *,
         forecast_days: int = 10,
+        api_key: str = "",
         client: httpx.Client | None = None,
     ) -> None:
         self.forecast_days = forecast_days
+        self.api_key = api_key.strip()
         self._client = client
 
     def _fetch_batch(
@@ -66,14 +69,17 @@ class OpenMeteoWeatherProvider:
             "timezone": timezone_param,
             **extra_params,
         }
+        if self.api_key:
+            params["apikey"] = self.api_key
+        url = self.CUSTOMER_URL if self.api_key else self.BASE_URL
         if self._client is not None:
             payload = get_json_with_retry(
-                self._client, self.BASE_URL, params=params, provider_name="Open-Meteo"
+                self._client, url, params=params, provider_name="Open-Meteo"
             )
         else:
             with httpx.Client() as client:
                 payload = get_json_with_retry(
-                    client, self.BASE_URL, params=params, provider_name="Open-Meteo"
+                    client, url, params=params, provider_name="Open-Meteo"
                 )
 
         if isinstance(payload, dict):

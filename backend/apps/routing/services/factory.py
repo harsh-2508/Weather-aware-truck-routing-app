@@ -43,4 +43,5 @@ def get_weather_provider() -> tuple[WeatherProvider, str | None]:
     if scenario:
         return ScenarioWeatherProvider(scenario), scenario
     horizon_days = int(getattr(settings, "FORECAST_HORIZON_DAYS", 7))
-    return OpenMeteoWeatherProvider(forecast_days=max(10, horizon_days + 3)), None
+    api_key = getattr(settings, "OPEN_METEO_API_KEY", "").strip()
+    return OpenMeteoWeatherProvider(forecast_days=max(10, horizon_days + 3), api_key=api_key), None

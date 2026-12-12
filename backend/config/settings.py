@@ -75,6 +75,13 @@ if redis_url:
             "LOCATION": redis_url,
         }
     }
+elif database_url:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache_table",
+        }
+    }
 else:
     CACHES = {
         "default": {
@@ -115,6 +122,7 @@ REST_FRAMEWORK = {
 }
 
 MAPBOX_SECRET_TOKEN = os.environ.get("MAPBOX_SECRET_TOKEN", "")
+OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "").strip()
 WEATHER_SCENARIO = os.environ.get("WEATHER_SCENARIO", "").strip()
 FORECAST_HORIZON_DAYS = int(os.environ.get("FORECAST_HORIZON_DAYS", "7"))
 
