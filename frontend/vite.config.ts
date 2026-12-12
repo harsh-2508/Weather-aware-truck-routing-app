@@ -10,7 +10,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          mapbox: ["mapbox-gl", "react-map-gl"],
+          mapbox: ["mapbox-gl", "maplibre-gl", "react-map-gl"],
         },
       },
     },
