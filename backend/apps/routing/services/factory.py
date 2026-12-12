@@ -8,6 +8,7 @@ from apps.routing.api.exceptions import ApiError
 from apps.routing.providers.base import GeocodingProvider, RoutingProvider, WeatherProvider
 from apps.routing.providers.demo_fallback import DemoGeocodingProvider, DemoRoutingProvider
 from apps.routing.providers.mapbox import MapboxGeocodingProvider, MapboxRoutingProvider
+from apps.routing.providers.met_no import FallbackWeatherProvider, MetNoWeatherProvider
 from apps.routing.providers.open_meteo import OpenMeteoWeatherProvider
 from apps.routing.providers.scenarios import ScenarioWeatherProvider
 
@@ -44,4 +45,5 @@ def get_weather_provider() -> tuple[WeatherProvider, str | None]:
         return ScenarioWeatherProvider(scenario), scenario
     horizon_days = int(getattr(settings, "FORECAST_HORIZON_DAYS", 7))
     api_key = getattr(settings, "OPEN_METEO_API_KEY", "").strip()
-    return OpenMeteoWeatherProvider(forecast_days=max(10, horizon_days + 3), api_key=api_key), None
+    primary = OpenMeteoWeatherProvider(forecast_days=max(10, horizon_days + 3), api_key=api_key)
+    return FallbackWeatherProvider(primary=primary, fallback=MetNoWeatherProvider()), None

@@ -162,6 +162,10 @@ def analyze_trip(
         slice_bounds.append((start_idx, end_idx))
 
     observations = weather_provider.get_checkpoint_weather(batch_queries)
+    if getattr(weather_provider, "used_fallback", False):
+        warnings.append(
+            "Open-Meteo shared IP rate limit reached; live forecast served via MET Norway fallback."
+        )
     any_extrapolated = False
 
     analyzed_routes: list[AnalyzedRoute] = []

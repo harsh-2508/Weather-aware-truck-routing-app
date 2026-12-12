@@ -25,3 +25,6 @@
    Both Open-Meteo and Mapbox (Geocoding v6 + Directions v5) were verified against live API calls:
    - Open-Meteo parameters (`wind_speed_10m`, `wind_gusts_10m`, `rain`, `showers`, `snowfall`), units (`mp/h`, `inch`), `utc_offset_seconds`, and `timezone=UTC` alignment confirmed.
    - Mapbox Geocoding v6 (`Chicago`) and Mapbox Directions v5 (`Chicago -> Denver`: 3 distinct routes with `exclude=toll` fallback, 1-to-1 `annotation.distance`/`duration` vertex alignment, 4.02s full analysis; `Dallas -> Atlanta`: 2 distinct routes, 4.85s; `Seattle -> Salt Lake City`: 2 distinct routes, 4.68s) confirmed.
+
+8. **Shared-IP Open-Meteo 429 Fallback:**
+   On shared hosting IPs (e.g., Render free tier) where Open-Meteo's shared `10,000/day` IP quota may be exhausted, `FallbackWeatherProvider` automatically falls back to MET Norway Locationforecast 2.0 (`api.met.no`, no key required, snapped to a `0.75°` grid and cached 30 min) and emits a clear warning banner in `warnings[]`. Gusts are estimated at `1.35×` sustained wind when not supplied by MET Norway, and precipitation is classified as snow (`10:1` ratio) when the MET Norway `symbol_code` indicates snow/sleet or `air_temperature <= 0 °C`.
