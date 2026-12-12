@@ -21,5 +21,7 @@
    - When `DJANGO_DEBUG=True` and `MAPBOX_SECRET_TOKEN` is unset, `DemoGeocodingProvider` and `DemoRoutingProvider` generate sample corridors with an explicit warning so local evaluation works before adding Mapbox keys. In production (`DJANGO_DEBUG=False`), missing `MAPBOX_SECRET_TOKEN` fails with `502 configuration_error`.
    - `WEATHER_SCENARIO` is disabled by default and intended strictly for deterministic demos/testing (`Simulated weather` badge shown in UI).
 
-7. **Mapbox Live Spike Status:**
-   Open-Meteo parameters, units (`mp/h`, `inch`), `utc_offset_seconds`, and `timezone=UTC` alignment were verified against live Open-Meteo API responses. Live Mapbox Geocoding v6 and Directions v5 calls require setting `MAPBOX_SECRET_TOKEN` in `backend/.env`; Mapbox integration is currently verified against recorded schema fixtures via `respx`.
+7. **Live Provider Spike Verification:**
+   Both Open-Meteo and Mapbox (Geocoding v6 + Directions v5) were verified against live API calls:
+   - Open-Meteo parameters (`wind_speed_10m`, `wind_gusts_10m`, `rain`, `showers`, `snowfall`), units (`mp/h`, `inch`), `utc_offset_seconds`, and `timezone=UTC` alignment confirmed.
+   - Mapbox Geocoding v6 (`Chicago`) and Mapbox Directions v5 (`Chicago -> Denver`: 3 distinct routes with `exclude=toll` fallback, 1-to-1 `annotation.distance`/`duration` vertex alignment, 4.02s full analysis; `Dallas -> Atlanta`: 2 distinct routes, 4.85s; `Seattle -> Salt Lake City`: 2 distinct routes, 4.68s) confirmed.
