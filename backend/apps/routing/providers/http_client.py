@@ -55,12 +55,17 @@ def get_json_with_retry(
             raise UpstreamServiceError(f"{provider_name} request failed.") from exc
 
         if response.status_code == 429:
-            retry_after = _parse_retry_after(response.headers.get("Retry-After"))
-            logger.warning("Upstream rate limit (429) from %s", provider_name)
-            if attempt < MAX_RETRIES:
+            retry_after = _parse_rate_limit_wait(response.headers)
+            logger.warning(
+                "Upstream rate limit (429) from %s (wait=%.1fs)", provider_name, retry_after
+            )
+            if attempt < MAX_RETRIES and retry_after <= 8.0:
                 time.sleep(retry_after)
                 continue
-            raise UpstreamServiceError(f"{provider_name} rate limit exceeded.")
+            wait_hint = max(1, int(round(retry_after)))
+            raise UpstreamServiceError(
+                f"{provider_name} rate limit reached. Please retry in ~{wait_hint}s."
+            )
 
         if response.status_code >= 500:
             logger.warning(
@@ -88,10 +93,19 @@ def get_json_with_retry(
     raise UpstreamServiceError(f"{provider_name} request failed.") from last_exc
 
 
-def _parse_retry_after(header_value: str | None) -> float:
-    if not header_value:
-        return 1.2
-    try:
-        return max(0.3, min(3.0, float(header_value)))
-    except ValueError:
-        return 1.2
+def _parse_rate_limit_wait(headers: httpx.Headers) -> float:
+    retry_after = headers.get("Retry-After")
+    if retry_after:
+        try:
+            return max(0.5, float(retry_after))
+        except ValueError:
+            pass
+    reset_ts = headers.get("X-RateLimit-Reset")
+    if reset_ts:
+        try:
+            wait = float(reset_ts) - time.time() + 0.5
+            if 0.5 <= wait <= 65.0:
+                return wait
+        except ValueError:
+            pass
+    return 2.0

@@ -307,7 +307,7 @@ def get_or_build_heatmap(
         route_geometries=route_coords,
         buffer_mi=25.0,
         initial_spacing_mi=15.0,
-        max_points=400,
+        max_points=240,
     )
 
     base_time = record.departure_utc.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
