@@ -113,14 +113,11 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 
 ## Deployment Instructions
 
-### 1. Backend on Render (using `render.yaml` / `backend/Dockerfile`)
+### 1. Backend on Render (using `render.yaml` + `backend/Dockerfile`)
 1. Push this repository to GitHub.
-2. In the Render dashboard, click **New → Blueprint** and select the repo (`render.yaml` configures the Docker web service + Postgres DB + `/healthz` check).
-3. Set the required secret/sync env vars in Render:
-   - `MAPBOX_SECRET_TOKEN` = your Mapbox server token
-   - `DJANGO_ALLOWED_HOSTS` = `<your-render-service>.onrender.com`
-   - `CORS_ALLOWED_ORIGINS` = `https://<your-vercel-app>.vercel.app`
-4. Run initial migrations via Render Shell (or pre-deploy command): `python manage.py migrate --noinput`.
+2. In the Render dashboard, click **New → Blueprint** and select the repo (`render.yaml` provisions the Docker web service on the free tier, free Postgres DB, `WEB_CONCURRENCY=2`, `*.vercel.app` CORS regex, automatic `RENDER_EXTERNAL_HOSTNAME` in `ALLOWED_HOSTS`, and `/healthz` check).
+3. When prompted, enter `MAPBOX_SECRET_TOKEN` (your Mapbox server token). *(If you attach a custom frontend domain later, add it to `CORS_ALLOWED_ORIGINS`.)*
+4. `backend/Dockerfile` automatically runs `python manage.py migrate --noinput` on startup and binds `gunicorn` to Render's `$PORT`.
 5. Verify `https://<your-render-service>.onrender.com/healthz` returns `{"status": "ok"}`.
 
 ### 2. Frontend on Vercel (using `frontend/vercel.json`)
@@ -128,4 +125,4 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 2. Add Environment Variables:
    - `VITE_API_BASE_URL` = `https://<your-render-service>.onrender.com`
    - `VITE_MAPBOX_PUBLIC_TOKEN` = your URL-restricted Mapbox `pk.` token (restrict to your `*.vercel.app` domain in Mapbox).
-3. Deploy — `frontend/vercel.json` builds with `npm run build` (`dist/`) and rewrites SPA routes.
+3. Click **Deploy** — `frontend/vercel.json` builds with `npm run build` (`dist/`) and rewrites SPA routes to `/index.html`.

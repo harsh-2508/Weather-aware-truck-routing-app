@@ -7,13 +7,12 @@ WORKDIR /app
 
 RUN pip install --no-cache-dir --upgrade pip
 
-COPY pyproject.toml ./
-RUN pip install --no-cache-dir .
+COPY pyproject.toml manage.py ./
+COPY config ./config
+COPY apps ./apps
 
-COPY . .
-
-RUN python manage.py collectstatic --noinput
+RUN pip install --no-cache-dir . && python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${WEB_CONCURRENCY:-2} --timeout 60"]
