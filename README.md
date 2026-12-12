@@ -2,6 +2,8 @@
 
 A full-stack application (Django 5 + DRF backend, React 18 + TypeScript + Mapbox GL JS frontend) that evaluates up to 3 alternative truck routes against forecast weather **at the truck's predicted ETA** along each checkpoint, incorporates **load-weight wind escalation rules**, and renders an interactive **0–48h corridor weather heatmap**.
 
+![RouteWeather analyzed routes and corridor heatmap](docs/screenshots/analyzed_routes.png)
+
 ---
 
 ## Architecture
